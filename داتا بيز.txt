@@ -1,0 +1,81 @@
+DROP DATABASE IF EXISTS Carrentalsystem;
+CREATE DATABASE Carrentalsystem;
+USE Carrentalsystem;
+
+CREATE TABLE Customer (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    license_number VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE Admin (
+    admin_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE Office (
+    office_id INT PRIMARY KEY AUTO_INCREMENT,
+    city VARCHAR(50),
+    address VARCHAR(255)
+);
+
+CREATE TABLE Car (
+    car_id INT PRIMARY KEY AUTO_INCREMENT,
+    plate_id VARCHAR(20) UNIQUE NOT NULL,
+    model VARCHAR(50) NOT NULL,
+    manufacture_year INT NOT NULL,
+    daily_rate DECIMAL(10, 2) NOT NULL,
+    current_status ENUM('Active', 'Out of Service', 'Rented') DEFAULT 'Active',
+    car_image VARCHAR(255) DEFAULT 'default.jpg',
+    office_id INT,
+    FOREIGN KEY (office_id) REFERENCES Office(office_id)
+);
+
+CREATE TABLE Reservation (
+    reservation_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT NOT NULL,
+    car_id INT NOT NULL,
+    pickup_date DATE NOT NULL,
+    return_date DATE NOT NULL,
+    status ENUM('Confirmed', 'Returned', 'Extended') DEFAULT 'Confirmed',
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (car_id) REFERENCES Car(car_id)
+);
+
+CREATE TABLE Payment (
+    payment_id INT PRIMARY KEY AUTO_INCREMENT,
+    reservation_id INT NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    payment_date DATE NOT NULL,
+    FOREIGN KEY (reservation_id) REFERENCES Reservation(reservation_id)
+);
+
+INSERT INTO Admin (username, password) VALUES ('admin@gmail.com', '123456');
+
+INSERT INTO Office (city, address) VALUES 
+('Alexandria', 'Sidi Bishr'),
+('Cairo', 'Maadi'),
+('Giza', 'Pyramids St');
+
+-- Adding Sample Customers
+INSERT INTO Customer (first_name, last_name, email, password_hash, phone, license_number) VALUES
+('Ahmed', 'Ali', 'ahmed@gmail.com', '123456', '01012345678', 'L12345'),
+('Sara', 'Mohamed', 'sara@gmail.com', '123456', '01112345678', 'L67890'),
+('Alsaieed', 'Admin', 'alsaieed@gmail.com', '123456', '01212345678', 'L99999');
+
+-- Adding Sample Cars
+INSERT INTO Car (plate_id, model, manufacture_year, daily_rate, car_image, office_id, current_status) VALUES
+('1023', 'Toyota Corolla', 2024, 1500, 'toyota.jpg', 1, 'Active'),
+('2045', 'Hyundai Elantra', 2023, 1200, 'hyundai.jpg', 2, 'Active'),
+('3067', 'Kia Sportage', 2025, 2500, 'kia.jpg', 3, 'Active'),
+('4089', 'Mercedes C200', 2024, 5000, 'merc.jpg', 2, 'Active'),
+('5012', 'Mitsubishi Lancer', 2022, 1000, 'lancer.jpg', 1, 'Active'),
+('6034', 'BMW 320i', 2024, 4500, 'bmw.jpg', 3, 'Out of Service');
+
+-- Admin: admin@gmail.com / 123456
+
